@@ -1,6 +1,13 @@
 import express from "express";
-const router=express.Router();
+import { registerStudent } from "../controllers/authcontroller/registercontroller.js";
+import { verifyEmail } from "../controllers/authcontroller/emailverificationcontroller.js";
+import resendVerificationEmail from "../controllers/authcontroller/resendEmail.js"; 
 
+
+const router=express.Router();
+router.post("/register/student", registerStudent);
+router.post("/verify-email", verifyEmail);
+router.post("/resend-verification-email", resendVerificationEmail);
 
 
 
