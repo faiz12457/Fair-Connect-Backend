@@ -5,7 +5,7 @@ import User from "../../models/User.js";
 import ApiError from "../../utils/ApiError.js";
 import ApiResponse from "../../utils/ApiResponse.js";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import { issueTokens, setRefreshCookie } from "../../utils/authTokens.js";
 export const login = asyncHandler(async (req, res) => {
 
   const { email: rawEmail, password } = req.body ?? {};
@@ -60,55 +60,9 @@ export const login = asyncHandler(async (req, res) => {
     );
   }
 
-   // 8. Get JWT secrets
-  const accessTokenKey = process.env.ACCESS_TOKEN_KEY;
-  const refreshTokenKey = process.env.REFRESH_TOKEN_KEY;
-
-  if (!accessTokenKey || !refreshTokenKey) {
-    throw new Error("JWT secrets are not configured.");
-  }
-
-    const accessTokenExpiry =
-    process.env.ACCESS_TOKEN_EXPIRE_TIME || "15m";
-
-  const refreshTokenExpiry =
-    process.env.REFRESH_TOKEN_EXPIRE_TIME || "7d";
-
-
-
-   const payload = {
-    role: user.role,
-    tokenVersion: user.tokenVersion,
-  };
-
-
-   // 11. Generate access token
-  const accessToken = jwt.sign(
-    payload,
-    accessTokenKey,
-    {
-      subject: user._id.toString(),
-      expiresIn: accessTokenExpiry,
-    }
-  );
-
-  // 12. Generate refresh token
-  const refreshToken = jwt.sign(
-    payload,
-    refreshTokenKey,
-    {
-      subject: user._id.toString(),
-      expiresIn: refreshTokenExpiry,
-    }
-  );
-
-   res.cookie("refreshToken", refreshToken, {
-  httpOnly: true,
-  secure: true,
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-  sameSite: "None",
-
-  });
+  const tokens = issueTokens(user);
+  setRefreshCookie(res, tokens);
+  const { accessToken, expiresIn: accessTokenExpiry } = tokens;
 
     return res.status(200).json(
     new ApiResponse(
