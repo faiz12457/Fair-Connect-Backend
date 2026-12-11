@@ -24,7 +24,7 @@ export const login = asyncHandler(async (req, res) => {
   }
 
 
-  
+
    // 3. Normalize email
   const email = rawEmail.trim().toLowerCase();
 
