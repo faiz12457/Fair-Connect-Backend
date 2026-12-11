@@ -111,7 +111,13 @@ const registerStudent = asyncHandler(async (req, res) => {
   }
 
   // 10. Hash password
-  const hashedPassword = await bcrypt.hash(password, 12);
+  const saltRounds = Number(process.env.BCRYPT_SALT_ROUNDS ?? 12);
+
+  if (!Number.isInteger(saltRounds) || saltRounds < 4 || saltRounds > 31) {
+    throw new Error("BCRYPT_SALT_ROUNDS must be an integer between 4 and 31.");
+  }
+
+  const hashedPassword = await bcrypt.hash(password, saltRounds);
 
   // 11. Generate email verification token
   const verificationToken = crypto.randomBytes(32).toString("hex");
