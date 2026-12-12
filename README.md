@@ -48,7 +48,7 @@ environment variables are required.
 
 For the complete Codex frontend implementation brief, including Axios expiry
 checks, shared refresh, retry handling, and tests, see
-[Frontend authentication guide](docs/FRONTEND_AUTH_CODEX_GUIDE.md).
+[Frontend implementation guide](docs/FRONTEND_CODEX_GUIDE.md).
 
 After successful login or refresh, store `response.data.accessToken` in
 `localStorage`. Send it as a Bearer token on protected requests. The refresh JWT
@@ -108,3 +108,43 @@ delivery, verification, and password-reset transactions require separate checks.
 
 JWT signing and verification use the explicit HS256 algorithm and typed claims;
 see the [jsonwebtoken API reference](https://github.com/auth0/node-jsonwebtoken#usage).
+
+## Recruiter and fair APIs
+
+Start with the [Codex frontend guide](docs/FRONTEND_CODEX_GUIDE.md) for the screen-by-screen implementation plan, HTTP and Socket.IO contracts, demo account setup and end-to-end checks.
+
+See the [endpoint reference and frontend setup](docs/RECRUITER_API.md) for all
+routes, example requests, response fields, database indexes and rollout steps.
+Keep the existing auth configuration and set a separate random `STALL_QR_KEY`
+of at least 32 bytes to issue, display and verify posters. Use a MongoDB 5.0+
+replica set or transaction-capable sharded deployment. Ensure indexes are built
+before accepting registrations or bookings.
+
+Live scanning and candidate updates use **Socket.IO over WebSocket** on the
+same port. Students use the `/student` namespace for `share.preview` and
+`share.confirm`. Approved recruiters receive `interaction.created` and
+`interaction.updated` on the default namespace after commit. Enable WebSocket
+upgrades for `/socket.io/` and allow MongoDB database change streams.
+See the [socket examples and event contract](docs/RECRUITER_API.md#live-scanning-and-recruiter-updates-over-socketio).
+
+The following paths are relative to `/api/v1`. The existing login, verification,
+resend, refresh and logout endpoints stay under `/auth`.
+
+| Access | Methods and paths |
+| --- | --- |
+| Public | POST `/auth/register/recruiter`, `/auth/invites/accept` |
+| Admin | GET `/admin/companies`, `/admin/companies/:id`. PATCH `/admin/companies/:id/approve` or `/admin/companies/:id/reject` |
+| Admin | GET/POST `/admin/fairs`, GET/POST `/admin/fairs/:id/stalls`, PATCH `/admin/fairs/:id/status`, POST/DELETE `/admin/stalls/:id/qr` |
+| Verified recruiter | GET `/recruiter/company/status`, POST `/recruiter/company/resubmit` (original applicant only) |
+| Approved recruiter | GET/PATCH `/recruiter/company`. GET/POST `/recruiter/jobs`, GET/PATCH/DELETE `/recruiter/jobs/:id`, PATCH `/recruiter/jobs/:id/status` |
+| Approved recruiter | GET `/recruiter/stall`, `/recruiter/stall/qr`. POST `/recruiter/stall/qr/regeneration-requests` |
+| Approved recruiter | GET `/recruiter/candidates` and `/recruiter/candidates/:id`. PATCH `/recruiter/candidates/:id/status`. POST `/recruiter/candidates/bulk-status` and `/recruiter/candidates/:id/notes` |
+| Approved recruiter | GET `/recruiter/interviews`, GET/PATCH `/recruiter/interviews/:id`, GET/POST `/recruiter/interviews/slots`, PATCH/DELETE `/recruiter/interviews/slots/:id`, POST `/recruiter/interviews/invite`, `/recruiter/interviews/schedule`, `/recruiter/interviews/now` |
+| Approved recruiter | GET `/recruiter/dashboard`, `/recruiter/live`, `/recruiter/pool`, `/recruiter/analytics`, `/recruiter/team`, `/recruiter/team/invitations`. POST `/recruiter/team/invite` |
+| Student | POST `/students/shares/preview` and `/students/shares/confirm`. GET `/students/interviews`, GET/PATCH `/students/interviews/:id` |
+| Each role | Under `/recruiter`, `/admin` or `/students`, GET `/notifications`, PATCH `/notifications/:id/read` and `/notifications/read-all` |
+
+`npm test` runs the existing mocked suites plus matching tests. Recruiter HTTP
+integration tests use an isolated local MongoDB replica set with mocked SMTP
+when a local `mongod` is available. Set `TEST_MONGOD` to its executable path on
+other installations. Check the reported skip count.

@@ -1,3 +1,7 @@
+import { createServer } from "node:http";
+import { attachSockets } from "./realtime/recruiterSockets.js";
+import fairConnectRoutes from "./routes/fairConnectRoutes.js";
+import { apiError } from "./middlewares/api.js";
 import express from "express";
 import db from "./config/mongo-db-connection.js";
 import dotenv from "dotenv";
@@ -24,6 +28,9 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.use("/auth", authRoute);
+app.use("/api/v1", fairConnectRoutes);
+app.use("/api/v1/students/me", studentErrorMiddleware);
+app.use("/api/v1", apiError);
 app.use("/api/v1/students", studentRoutes, studentErrorMiddleware);
 
 
@@ -34,6 +41,9 @@ app.get('/', (req, res) => {
 });
 
 
-app.listen(port, () => {
-    console.log('Server is running on port '+port)
-})
+const server = createServer(app);
+await db.asPromise();
+await attachSockets(server, db.db);
+server.listen(port, () => {
+  console.log("Server is running on port " + port);
+});

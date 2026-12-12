@@ -49,7 +49,8 @@ export function setRefreshCookie(res, tokens) {
 
 export function publicUser(user) {
   return { id: user._id, name: user.name, email: user.email, role: user.role,
-    status: user.status, emailVerified: user.emailVerified, studentId: user.studentId };
+    status: user.status, emailVerified: user.emailVerified, studentId: user.studentId,
+    ...(user.role === "recruiter" && { companyId: user.companyId, title: user.title }) };
 }
 
 export function checkAccount(user, tokenVersion) {

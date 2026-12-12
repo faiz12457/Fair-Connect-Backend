@@ -59,6 +59,10 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
 
+    universityId: { type: String, default: "uol", immutable: true },
+    companyId: { type: mongoose.Schema.Types.ObjectId, ref: "Company", index: true },
+    title: { type: String, trim: true, maxlength: 120 },
+
     tokenVersion: {
       type: Number,
       default: 0,

@@ -15,7 +15,7 @@ const RESEND_COOLDOWN = 60 * 1000; // 60 seconds
 const TOKEN_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours
 
 const resendVerificationEmail = asyncHandler(async (req, res) => {
-  const email = req.body.email?.trim().toLowerCase();
+  const email = typeof req.body?.email === "string" && req.body.email.trim().toLowerCase();
 
   if (!email) {
     return res.status(400).json({
@@ -35,10 +35,10 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
       )
     );
 
-  // Find an unverified student account
+  // Only self-registered accounts use this verification flow.
   const existingUser = await User.findOne({
     email,
-    role: "student",
+    role: { $in: ["student", "recruiter"] },
     emailVerified: false,
     status: "active",
   });
@@ -75,7 +75,7 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           session,
         }
       );

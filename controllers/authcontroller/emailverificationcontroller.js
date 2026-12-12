@@ -10,10 +10,10 @@ import ApiResponse from "../../utils/ApiResponse.js";
 import ApiError from "../../utils/ApiError.js";
 
 const verifyEmail = asyncHandler(async (req, res) => {
-  const { token } = req.body;
+  const { token } = req.body ?? {};
 
   // 1. Validate token
-  if (!token) {
+  if (typeof token !== "string" || !token) {
     throw new ApiError(400, "Verification token is required.");
   }
 
@@ -67,7 +67,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
             $set: { usedAt: new Date() },
           },
           {
-            new: true,
+            returnDocument: "after",
             session,
           }
         );
@@ -91,7 +91,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           session,
         }
       ).select("email role emailVerified");

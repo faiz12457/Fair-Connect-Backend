@@ -6,6 +6,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Private copy of the frontend handoff with working demo logins
+/docs/FRONTEND_CODEX_GUIDE.local.md
+
 # Logs
 *.log
 npm-debug.log*
