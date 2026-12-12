@@ -79,7 +79,6 @@ export const login = asyncHandler(async (req, res) => {
           role: user.role,
           emailVerified: user.emailVerified,
           studentId: user.studentId,
-          ...(user.role === "recruiter" && { companyId: user.companyId, title: user.title }),
         },
       },
       "Login successful."

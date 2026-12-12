@@ -8,11 +8,11 @@ export const verificationEmailTemplate = ({ name, verificationUrl }) => {
 
         <h2 style="color: #1e40af;">Welcome to FairConnect!</h2>
 
-        <p>Hello ${name.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")},</p>
+        <p>Hello ${name},</p>
 
         <p>
           Thank you for registering with FairConnect.
-          Please verify your email address
+          Please verify your University of Lahore email address
           by clicking the button below.
         </p>
 
